@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:18px}
 <section class="stats">
  <div class="stat"><div class="num">5 hrs</div><div class="label"><span class="dot"></span>Self-study target · daily</div></div>
  <div class="stat"><div class="num">2–5 PM</div><div class="label"><span class="dot" style="background:#d59a43"></span>Coaching · Sat–Thu</div></div>
- <div class="stat"><div class="num">8–9 PM</div><div class="label"><span class="dot" style="background:#9270c4"></span>ICT · Sat, Mon, Wed</div></div>
+ <div class="stat"><div class="num">8–9 PM</div><div class="label"><span class="dot" style="background:#9270c4"></span>ICT · Sat, Mon, Wed · 8–9 AM</div></div>
  <div class="stat"><div class="num">3 days</div><div class="label"><span class="dot" style="background:#39a579"></span>Gym · Sun, Tue, Thu</div></div>
 </section>
 <section class="panel">
@@ -102,12 +102,22 @@ const common=[
 ["1:00–2:00 PM","Lunch & get ready","Break"],
 ["2:00–5:00 PM","Coaching","Coaching"]
 ];
+const ictMorning=[
+["6:00–7:30 AM","Self-study · 1.5 hours","Study"],
+["7:30–8:00 AM","Breakfast","Break"],
+["8:00–9:00 AM","ICT tuition","ICT"],
+["9:00–11:00 AM","Self-study · 2 hours","Study"],
+["11:00–11:30 AM","Break","Free time"],
+["11:30 AM–1:00 PM","Self-study · 1.5 hours","Study"],
+["1:00–2:00 PM","Lunch & get ready","Break"],
+["2:00–5:00 PM","Coaching","Coaching"]
+];
 const data={
-Saturday:[...common,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–9:00 PM","ICT tuition","ICT"],["9:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Saturday:[...ictMorning,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
 Sunday:[...common,["5:00–7:00/7:30 PM","Gym · 2–2.5 hours","Gym"],["7:00/7:30–8:30 PM","Shower, dinner & recovery","Break"],["8:30–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
-Monday:[...common,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–9:00 PM","ICT tuition","ICT"],["9:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Monday:[...ictMorning,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
 Tuesday:[...common,["5:00–7:00/7:30 PM","Gym · 2–2.5 hours","Gym"],["7:00/7:30–8:30 PM","Shower, dinner & recovery","Break"],["8:30–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
-Wednesday:[...common,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–9:00 PM","ICT tuition","ICT"],["9:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Wednesday:[...ictMorning,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
 Thursday:[...common,["5:00–7:00/7:30 PM","Gym · 2–2.5 hours","Gym"],["7:00/7:30–8:30 PM","Shower, dinner & recovery","Break"],["8:30–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
 Friday:[["Morning–night","Rest day · personal time","Free time"],["Optional","Catch up on unfinished work, hobbies or errands","Optional"]]
 };
@@ -126,7 +136,7 @@ function renderWeek(){
 }
 function renderDay(){
  $("selectedDay").textContent=active;
- $("schedule").innerHTML=data[active].map((e,i)=>`<label class="event ${isDone(active,i)?'done':''}"><span class="time">${safe(e[0])}</span><input class="check" type="checkbox" data-index="${i}" ${isDone(active,i)?"checked":""}><span><span class="event-title">${safe(e[1])}</span><div class="event-sub">${e[2]==="Study"?"Independent study block":e[2]==="Coaching"?"Regular coaching session":e[2]==="ICT"?"ICT tuition session":e[2]==="Gym"?"Training session":e[2]==="Free time"?"Flexible personal time":""}</div></span><span class="tag ${e[2].toLowerCase().replace(" ","-")}">${safe(e[2])}</span></label>`).join("");
+ $("schedule").innerHTML=data[active].map((e,i)=>`<label class="event ${isDone(active,i)?'done':''}"><span class="time">${safe(e[0])}</span><input class="check" type="checkbox" data-index="${i}" ${isDone(active,i)?"checked":""}><span><span class="event-title">${safe(e[1])}</span><div class="event-sub">${e[2]==="Study"?"Independent study block":e[2]==="Coaching"?"Regular coaching session":e[2]==="ICT"?"Morning ICT tuition session":e[2]==="Gym"?"Training session":e[2]==="Free time"?"Flexible personal time":""}</div></span><span class="tag ${e[2].toLowerCase().replace(" ","-")}">${safe(e[2])}</span></label>`).join("");
  document.querySelectorAll(".check").forEach(c=>c.onchange=()=>{localStorage.setItem(key(active,+c.dataset.index),c.checked?"1":"0");render()});
  $("notes").value=localStorage.getItem("wp-notes-"+active)||"";
  renderTodos();updateProgress();
