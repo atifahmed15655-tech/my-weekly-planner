@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="description" content="A personal weekly planner for study, coaching, ICT tuition, gym and free time.">
+<title>Weekly Planner</title>
+<style>
+:root{--ink:#20242d;--muted:#7b8290;--line:#e8eaf0;--paper:#fff;--bg:#f5f6f8;--blue:#5267d8;--blue-soft:#eef0ff;--green:#25845e;--green-soft:#e9f5ef;--amber:#a66a20;--amber-soft:#fff4e4;--violet:#7955b5;--violet-soft:#f2edfa;--shadow:0 10px 30px rgba(29,39,67,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}.shell{max-width:1180px;margin:auto;padding:30px 22px 50px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:800}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;margin:5px 0 4px;line-height:1.1}
+.subtitle{color:var(--muted);font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:11px;font-weight:650;cursor:pointer}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:hover,.day:hover{transform:translateY(-1px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:15px 17px;box-shadow:var(--shadow)}
+.stat .num{font-size:22px;font-weight:800;letter-spacing:-.04em}.stat .label{font-size:12px;color:var(--muted);margin-top:2px}
+.stat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--blue)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.week-head{padding:18px 20px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.week-head h2{font-size:17px;margin:0;letter-spacing:-.02em}
+.week-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.day{appearance:none;border:0;border-right:1px solid var(--line);background:#fff;text-align:left;padding:13px 10px 14px;cursor:pointer;min-width:0;transition:.15s}
+.day:last-child{border-right:0}.day.active{background:#f4f5ff;box-shadow:inset 0 3px 0 var(--blue)}
+.day .dow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+.day .dateword{font-size:17px;font-weight:800;margin:5px 0 9px}
+.pills{display:flex;flex-direction:column;gap:5px}
+.pill{display:block;border-radius:6px;padding:4px 6px;font-size:10px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.pill.study{background:var(--blue-soft);color:#4557bd}.pill.coach{background:var(--amber-soft);color:#91601d}.pill.ict{background:var(--violet-soft);color:#7048a9}.pill.gym{background:var(--green-soft);color:#237452}
+.day .count{font-size:10px;color:var(--muted);margin-top:10px}
+.detail{padding:20px}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.detail h2{margin:0;font-size:22px;letter-spacing:-.03em}
+.detail .hint{color:var(--muted);font-size:12px;margin-top:3px}
+.progress-wrap{min-width:155px}.progress-label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px}
+.progress{height:7px;background:#edf0f4;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.schedule{display:flex;flex-direction:column}
+.event{display:grid;grid-template-columns:128px 18px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 3px;border-bottom:1px solid #f0f1f4}
+.event:last-child{border-bottom:0}
+.time{font-size:12px;font-weight:700;color:#707887;font-variant-numeric:tabular-nums}
+.check{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+.event-title{font-size:14px;font-weight:700}.event-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.event.done .event-title{text-decoration:line-through;color:#9ba1ac}
+.tag{font-size:10px;font-weight:750;padding:4px 7px;border-radius:6px;background:#f0f2f6;color:#626b7b;white-space:nowrap}
+.tag.study{background:var(--blue-soft);color:#4557bd}.tag.coach{background:var(--amber-soft);color:#91601d}.tag.ict{background:var(--violet-soft);color:#7048a9}.tag.gym{background:var(--green-soft);color:#237452}
+.bottom{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}
+.subpanel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}
+.subpanel h3{margin:0 0 5px;font-size:14px}.subpanel p{margin:0 0 11px;color:var(--muted);font-size:12px}
+textarea{width:100%;min-height:95px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);outline:none;background:#fcfcfd}
+textarea:focus{border-color:#9aa5f0;box-shadow:0 0 0 3px #eef0ff}
+.addrow{display:flex;gap:7px;margin-top:9px}.addrow input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 10px;outline:none}.addrow button{border:0;border-radius:9px;background:var(--blue);color:white;padding:0 13px;font-weight:700;cursor:pointer}
+.custom-list{margin-top:9px;display:grid;gap:6px}.custom-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f7f8fb;border-radius:8px;padding:7px 9px;font-size:12px}.remove{border:0;background:transparent;color:#9a5360;font-weight:800;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:18px}
+@media(max-width:800px){.week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.day:nth-child(4){border-right:0}.day:nth-child(n+5){border-top:1px solid var(--line)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.shell{padding:20px 12px 35px}header{align-items:flex-start;flex-direction:column}.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.day{border-top:1px solid var(--line)}.day:nth-child(odd){border-right:1px solid var(--line)}.day:nth-child(even){border-right:0}.day:last-child{grid-column:span 2}.event{grid-template-columns:92px 18px minmax(0,1fr);gap:7px}.event .tag{grid-column:3;justify-self:start;margin-top:-3px}.bottom{grid-template-columns:1fr}.detail{padding:15px}}
+@media print{body{background:white}.shell{max-width:none;padding:0}.actions,.bottom,footer{display:none}.panel,.stat{box-shadow:none}.week-grid{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div><div class="eyebrow">Personal dashboard · Weekly view</div><h1>My Weekly Planner</h1><div class="subtitle">A clear plan for focused study, classes, training and downtime.</div></div>
+ <div class="actions"><button class="btn" onclick="window.print()">Print / save PDF</button><button class="btn primary" id="reset">Reset this week</button></div>
+</header>
+<section class="stats">
+ <div class="stat"><div class="num">5 hrs</div><div class="label"><span class="dot"></span>Self-study target · daily</div></div>
+ <div class="stat"><div class="num">2–5 PM</div><div class="label"><span class="dot" style="background:#d59a43"></span>Coaching · Sat–Thu</div></div>
+ <div class="stat"><div class="num">8–9 PM</div><div class="label"><span class="dot" style="background:#9270c4"></span>ICT · Sat, Mon, Wed</div></div>
+ <div class="stat"><div class="num">3 days</div><div class="label"><span class="dot" style="background:#39a579"></span>Gym · Sun, Tue, Thu</div></div>
+</section>
+<section class="panel">
+ <div class="week-head"><div><h2>Week at a glance</h2><p>Select a day to view and track its full schedule.</p></div><div class="muted" style="font-size:11px">SATURDAY — FRIDAY</div></div>
+ <div class="week-grid" id="week"></div>
+ <div class="detail">
+  <div class="detail-head"><div><h2 id="selectedDay">Saturday</h2><div class="hint">Tick activities as you complete them. Your progress is saved on this device.</div></div>
+   <div class="progress-wrap"><div class="progress-label"><span>Daily progress</span><strong id="progressText">0 / 0</strong></div><div class="progress"><div class="bar" id="progressBar"></div></div></div>
+  </div>
+  <div class="schedule" id="schedule"></div>
+ </div>
+</section>
+<section class="bottom">
+ <div class="subpanel"><h3>Personal notes</h3><p>Keep reminders, priorities or plans for your selected day.</p><textarea id="notes" placeholder="What do you want to remember today?"></textarea></div>
+ <div class="subpanel"><h3>Free-time to-do list</h3><p>Add small tasks to fit into your free time.</p><div class="addrow"><input id="todoInput" placeholder="e.g. Read 20 pages"><button id="addTodo">Add</button></div><div class="custom-list" id="todoList"></div></div>
+</section>
+<footer>Made for your Saturday–Friday routine · Checkmarks, notes and tasks stay in this browser on this device.</footer>
+</div>
+<script>
+const common=[
+["6:00–6:30 AM","Wake up & freshen up","Routine"],
+["6:30–8:30 AM","Self-study · 2 hours","Study"],
+["8:30–9:00 AM","Breakfast","Break"],
+["9:00–11:00 AM","Self-study · 2 hours","Study"],
+["11:00 AM–12:00 PM","Break / personal time","Free time"],
+["12:00–1:00 PM","Self-study · 1 hour","Study"],
+["1:00–2:00 PM","Lunch & get ready","Break"],
+["2:00–5:00 PM","Coaching","Coaching"]
+];
+const data={
+Saturday:[...common,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–9:00 PM","ICT tuition","ICT"],["9:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Sunday:[...common,["5:00–7:00/7:30 PM","Gym · 2–2.5 hours","Gym"],["7:00/7:30–8:30 PM","Shower, dinner & recovery","Break"],["8:30–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Monday:[...common,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–9:00 PM","ICT tuition","ICT"],["9:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Tuesday:[...common,["5:00–7:00/7:30 PM","Gym · 2–2.5 hours","Gym"],["7:00/7:30–8:30 PM","Shower, dinner & recovery","Break"],["8:30–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Wednesday:[...common,["5:00–7:30 PM","Free time / rest","Free time"],["7:30–8:00 PM","Dinner","Break"],["8:00–9:00 PM","ICT tuition","ICT"],["9:00–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Thursday:[...common,["5:00–7:00/7:30 PM","Gym · 2–2.5 hours","Gym"],["7:00/7:30–8:30 PM","Shower, dinner & recovery","Break"],["8:30–11:30 PM","Free time","Free time"],["11:30 PM–12:00 AM","Wind down & sleep","Routine"]],
+Friday:[["Morning–night","Rest day · personal time","Free time"],["Optional","Catch up on unfinished work, hobbies or errands","Optional"]]
+};
+const names=Object.keys(data);let active="Saturday";
+const $=id=>document.getElementById(id);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=(d,i)=>`wp-${d}-${i}`;
+function isDone(d,i){return localStorage.getItem(key(d,i))==="1"}
+function renderWeek(){
+ $("week").innerHTML=names.map(d=>{
+  const total=data[d].length,done=data[d].filter((_,i)=>isDone(d,i)).length;
+  let pills=data[d].filter(x=>["Study","Coaching","ICT","Gym"].includes(x[2])).filter((x,i)=>x[2]!=="Study"||i===0).slice(0,4);
+  return `<button class="day ${d===active?'active':''}" data-day="${d}"><div class="dow">${d.slice(0,3)}</div><div class="dateword">${d}</div><div class="pills">${pills.map(p=>`<span class="pill ${p[2].toLowerCase()}">${p[2]==="Study"?"Study × 5h":safe(p[1])}</span>`).join("")}</div><div class="count">${done}/${total} completed</div></button>`;
+ }).join("");
+ document.querySelectorAll(".day").forEach(b=>b.onclick=()=>{saveNotes();active=b.dataset.day;render()});
+}
+function renderDay(){
+ $("selectedDay").textContent=active;
+ $("schedule").innerHTML=data[active].map((e,i)=>`<label class="event ${isDone(active,i)?'done':''}"><span class="time">${safe(e[0])}</span><input class="check" type="checkbox" data-index="${i}" ${isDone(active,i)?"checked":""}><span><span class="event-title">${safe(e[1])}</span><div class="event-sub">${e[2]==="Study"?"Independent study block":e[2]==="Coaching"?"Regular coaching session":e[2]==="ICT"?"ICT tuition session":e[2]==="Gym"?"Training session":e[2]==="Free time"?"Flexible personal time":""}</div></span><span class="tag ${e[2].toLowerCase().replace(" ","-")}">${safe(e[2])}</span></label>`).join("");
+ document.querySelectorAll(".check").forEach(c=>c.onchange=()=>{localStorage.setItem(key(active,+c.dataset.index),c.checked?"1":"0");render()});
+ $("notes").value=localStorage.getItem("wp-notes-"+active)||"";
+ renderTodos();updateProgress();
+}
+function updateProgress(){
+ const total=data[active].length,done=data[active].filter((_,i)=>isDone(active,i)).length;
+ $("progressText").textContent=`${done} / ${total}`;$("progressBar").style.width=(done/total*100)+"%";
+}
+function saveNotes(){$("notes")&&localStorage.setItem("wp-notes-"+active,$("notes").value)}
+function todoKey(){return "wp-todos-"+active}
+function getTodos(){try{return JSON.parse(localStorage.getItem(todoKey())||"[]")}catch{return []}}
+function renderTodos(){
+ $("todoList").innerHTML=getTodos().map((t,i)=>`<div class="custom-item"><span>${safe(t)}</span><button class="remove" data-remove="${i}" aria-label="Remove task">×</button></div>`).join("");
+ document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{let a=getTodos();a.splice(+b.dataset.remove,1);localStorage.setItem(todoKey(),JSON.stringify(a));renderTodos()});
+}
+function addTodo(){const v=$("todoInput").value.trim();if(!v)return;const a=getTodos();a.push(v);localStorage.setItem(todoKey(),JSON.stringify(a));$("todoInput").value="";renderTodos()}
+$("notes").addEventListener("input",saveNotes);$("addTodo").onclick=addTodo;$("todoInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTodo()});
+$("reset").onclick=()=>{if(!confirm("Clear this planner's checkmarks, notes and free-time tasks on this device?"))return;Object.keys(localStorage).filter(k=>k.startsWith("wp-")).forEach(k=>localStorage.removeItem(k));render()};
+function render(){renderWeek();renderDay()}render();
+</script>
+</body></html>
